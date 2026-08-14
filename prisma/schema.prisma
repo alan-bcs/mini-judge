@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String       @id @default(uuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  submissions  Submission[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model Problem {
+  id            String       @id @default(uuid())
+  title         String
+  description   String
+  difficulty    Difficulty
+  timeLimitMs   Int
+  memoryLimitMb Int
+  testCases     TestCase[]
+  submissions   Submission[]
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+}
+
+model TestCase {
+  id             String   @id @default(uuid())
+  problemId      String
+  problem        Problem  @relation(fields: [problemId], references: [id])
+  input          String   @db.Text
+  expectedOutput String   @db.Text
+  isSample       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+enum SubmissionStatus {
+  PENDING
+  ACCEPTED
+  WRONG_ANSWER
+  TLE
+  COMPILATION_ERROR
+  RUNTIME_ERROR
+}
+
+enum Language {
+  CPP
+  PYTHON
+  HASKELL
+}
+
+model Submission {
+  id                String           @id @default(uuid())
+  userId            String
+  user              User             @relation(fields: [userId], references: [id])
+  problemId         String
+  problem           Problem          @relation(fields: [problemId], references: [id])
+  code              String           @db.Text
+  language          Language
+  status            SubmissionStatus @default(PENDING)
+  executionTimeMs   Int?
+  executionMemoryMb Float?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+}
