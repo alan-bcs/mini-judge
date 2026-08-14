@@ -5,6 +5,7 @@ import { PrismaModule } from './prisma/prisma.module';
 import { ProblemsModule } from './problems/problems.module';
 import { SubmissionsModule } from './submissions/submissions.module';
 import { BullModule } from '@nestjs/bullmq';
+import { JudgeModule } from './judge/judge.module';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { BullModule } from '@nestjs/bullmq';
         port: parseInt(process.env.REDIS_PORT || '6379', 10),
       },
     }),
+    JudgeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
