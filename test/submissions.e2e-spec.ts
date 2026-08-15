@@ -39,6 +39,8 @@ describe('Submissions (e2e)', () => {
     await app.close();
   });
 
+  let submissionId: string;
+
   it('/submissions (POST)', () => {
     return request(app.getHttpServer())
       .post('/submissions')
@@ -52,6 +54,23 @@ describe('Submissions (e2e)', () => {
       .expect((res) => {
         expect(res.body.status).toBe('PENDING');
         expect(res.body.id).toBeDefined();
+        submissionId = res.body.id;
       });
+  });
+
+  it('/submissions/:id (GET)', () => {
+    return request(app.getHttpServer())
+      .get(`/submissions/${submissionId}`)
+      .expect(200)
+      .expect((res) => {
+        expect(res.body.id).toBe(submissionId);
+        expect(res.body.status).toBeDefined(); // Might be PENDING or ACCEPTED depending on worker speed
+      });
+  });
+
+  it('/submissions/:id (GET) - not found', () => {
+    return request(app.getHttpServer())
+      .get('/submissions/invalid-id')
+      .expect(404);
   });
 });

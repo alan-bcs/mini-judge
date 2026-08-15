@@ -14,6 +14,7 @@ describe('SubmissionsController', () => {
           provide: SubmissionsService,
           useValue: {
             create: jest.fn().mockResolvedValue({ id: 'sub1', status: 'PENDING' }),
+            findOne: jest.fn(),
           },
         },
       ],
@@ -27,5 +28,18 @@ describe('SubmissionsController', () => {
     const dto = { userId: '1', problemId: '1', code: 'print()', language: 'PYTHON' as any };
     expect(await controller.create(dto)).toEqual({ id: 'sub1', status: 'PENDING' });
     expect(service.create).toHaveBeenCalledWith(dto);
+  });
+
+  it('deve retornar a submissão ao buscar por id', async () => {
+    const mockSubmission = { id: 'sub1', status: 'PENDING' };
+    jest.spyOn(service, 'findOne').mockResolvedValue(mockSubmission as any);
+    
+    expect(await controller.findOne('sub1')).toEqual(mockSubmission);
+    expect(service.findOne).toHaveBeenCalledWith('sub1');
+  });
+
+  it('deve lançar NotFoundException se submissão não existir', async () => {
+    jest.spyOn(service, 'findOne').mockResolvedValue(null);
+    await expect(controller.findOne('sub1')).rejects.toThrow('Submission with id sub1 not found');
   });
 });

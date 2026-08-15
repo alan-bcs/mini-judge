@@ -6,6 +6,7 @@ import { getQueueToken } from '@nestjs/bullmq';
 const mockPrismaService = {
   submission: {
     create: jest.fn(),
+    findUnique: jest.fn(),
   },
 };
 
@@ -57,5 +58,13 @@ describe('SubmissionsService', () => {
       data: { ...createSubmissionDto, status: 'PENDING' },
     });
     expect(queue.add).toHaveBeenCalledWith('evaluate', { submissionId: 'sub1' });
+  });
+
+  it('deve buscar uma submissão pelo id', async () => {
+    mockPrismaService.submission.findUnique.mockResolvedValue({ id: 'sub1', status: 'PENDING' });
+    
+    const result = await service.findOne('sub1');
+    expect(result).toEqual({ id: 'sub1', status: 'PENDING' });
+    expect(prisma.submission.findUnique).toHaveBeenCalledWith({ where: { id: 'sub1' } });
   });
 });

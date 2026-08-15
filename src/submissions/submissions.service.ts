@@ -25,4 +25,10 @@ export class SubmissionsService {
 
     return submission;
   }
+
+  async findOne(id: string) {
+    return this.prisma.submission.findUnique({
+      where: { id },
+    });
+  }
 }
