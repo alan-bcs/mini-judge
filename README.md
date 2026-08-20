@@ -1,16 +1,16 @@
-# 🚀 Mini-Judge
+# Mini-Judge
 
 Um sistema de Online Judge simples, elegante e funcional inspirado no **CSES Problem Set**.
 Construído com uma arquitetura robusta para avaliar códigos em múltiplas linguagens (Python, C++ e Haskell) executando em contêineres Docker isolados.
 
-## 🛠️ Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
 - **Frontend:** React, TypeScript, Vite, Monaco Editor (para o editor de código).
 - **Backend:** NestJS, TypeScript, BullMQ, Prisma ORM.
 - **Banco de Dados:** PostgreSQL, Redis (para a fila do BullMQ).
 - **Execução:** Docker (`child_process.spawn`) isolando submissões por tempo e memória.
 
-## ✨ Funcionalidades
+## Funcionalidades
 
 - **Múltiplas Linguagens:** Roda Python 3 (`python:3.9-alpine`), C++ (`gcc:latest`) e Haskell (`haskell:latest`).
 - **Isolamento e Segurança:** Todo código é rodado de forma isolada dentro do Docker sem acesso à rede, com limites restritos de memória (MB) e limite de tempo (TLE).
@@ -20,7 +20,7 @@ Construído com uma arquitetura robusta para avaliar códigos em múltiplas ling
   - **Caching:** Ao voltar num problema, o último código submetido pelo usuário é puxado do banco e mantido no editor.
   - **Resultados Detalhados:** Após submeter, o usuário recebe um breakdown de todos os casos de teste mostrando Tempo (ms) e Veredito (ACCEPTED, WRONG_ANSWER, TLE, etc).
 
-## 🚀 Como Rodar Localmente
+## Como Rodar Localmente
 
 ### 1. Pré-requisitos
 Certifique-se de ter instalado:
