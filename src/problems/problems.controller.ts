@@ -1,4 +1,4 @@
-import { Controller, Post, Get, Body } from '@nestjs/common';
+import { Controller, Post, Get, Body, Param } from '@nestjs/common';
 import { ProblemsService } from './problems.service';
 import { CreateProblemDto } from './dto/create-problem.dto';
 
@@ -14,5 +14,15 @@ export class ProblemsController {
   @Get()
   findAll() {
     return this.problemsService.findAll();
+  }
+
+  @Get('solved/:userId')
+  getSolvedByUser(@Param('userId') userId: string) {
+    return this.problemsService.findSolvedByUser(userId);
+  }
+
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.problemsService.findOne(id);
   }
 }

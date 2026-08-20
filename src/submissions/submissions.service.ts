@@ -31,4 +31,11 @@ export class SubmissionsService {
       where: { id },
     });
   }
+
+  async findLatest(problemId: string, userId: string) {
+    return this.prisma.submission.findFirst({
+      where: { problemId, userId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 }

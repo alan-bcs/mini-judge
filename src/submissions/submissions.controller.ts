@@ -12,6 +12,15 @@ export class SubmissionsController {
     return this.submissionsService.create(createSubmissionDto);
   }
 
+  @Get('my-latest/:problemId/:userId')
+  async findLatest(@Param('problemId') problemId: string, @Param('userId') userId: string) {
+    const submission = await this.submissionsService.findLatest(problemId, userId);
+    if (!submission) {
+      throw new NotFoundException(`No submissions found`);
+    }
+    return submission;
+  }
+
   @Get(':id')
   async findOne(@Param('id') id: string) {
     const submission = await this.submissionsService.findOne(id);

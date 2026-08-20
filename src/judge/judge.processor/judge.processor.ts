@@ -36,9 +36,12 @@ export class JudgeProcessor extends WorkerHost {
 
     let finalStatus = 'ACCEPTED';
     let maxExecutionTime = 0;
+    const testResults: any[] = [];
 
-    for (const testCase of testCases) {
-      const result = await this.dockerRunner.runPython(
+    for (let i = 0; i < testCases.length; i++) {
+      const testCase = testCases[i];
+      const result = await this.dockerRunner.runCode(
+        submission.language,
         submission.code,
         testCase.input || '',
         submission.problem.timeLimitMs,
@@ -49,25 +52,32 @@ export class JudgeProcessor extends WorkerHost {
         maxExecutionTime = result.executionTimeMs;
       }
 
+      let testStatus = 'ACCEPTED';
+
       if (result.error === 'Time Limit Exceeded') {
-        finalStatus = 'TLE';
-        break;
+        testStatus = 'TLE';
+      } else if (result.error) {
+        testStatus = 'RUNTIME_ERROR';
+      } else if (result.output?.trim() !== testCase.expectedOutput.trim()) {
+        testStatus = 'WRONG_ANSWER';
       }
 
-      if (result.error) {
-        finalStatus = 'RUNTIME_ERROR';
-        break;
-      }
+      testResults.push({
+        testCaseId: testCase.id,
+        index: i + 1,
+        status: testStatus,
+        timeMs: result.executionTimeMs,
+        isSample: testCase.isSample,
+      });
 
-      if (result.output?.trim() !== testCase.expectedOutput.trim()) {
-        finalStatus = 'WRONG_ANSWER';
-        break;
+      if (testStatus !== 'ACCEPTED' && finalStatus === 'ACCEPTED') {
+        finalStatus = testStatus;
       }
     }
 
     await this.prisma.submission.update({
       where: { id: submissionId },
-      data: { status: finalStatus as any, executionTimeMs: maxExecutionTime },
+      data: { status: finalStatus as any, executionTimeMs: maxExecutionTime, testResults: testResults as any },
     });
   }
 }

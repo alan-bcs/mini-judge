@@ -72,6 +72,7 @@ model Submission {
   status            SubmissionStatus @default(PENDING)
   executionTimeMs   Int?
   executionMemoryMb Float?
+  testResults       Json?
   createdAt         DateTime         @default(now())
   updatedAt         DateTime         @updatedAt
 }
